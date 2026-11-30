@@ -101,7 +101,7 @@ func respondError(c *gin.Context, err error) {
 	switch {
 	case errors.Is(err, service.ErrNotFound):
 		c.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
-	case errors.Is(err, service.ErrInvalidID), errors.Is(err, service.ErrInvalidBook):
+	case errors.Is(err, service.ErrInvalidID), errors.Is(err, service.ErrInvalidBook), errors.Is(err, service.ErrInvalidAuthor):
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 	default:
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "internal server error"})

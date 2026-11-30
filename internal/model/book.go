@@ -1,12 +1,23 @@
 package model
 
-import "errors"
+import (
+	"errors"
 
-var ErrNotFound = errors.New("book not found")
+	"gorm.io/gorm"
+)
+
+var ErrNotFound = errors.New("not found")
+
+type Author struct {
+	gorm.Model
+	Name  string `json:"name"`
+	Books []Book `json:"books,omitempty"`
+}
 
 type Book struct {
-	ID     int    `json:"id"`
-	Title  string `json:"title"`
-	Author string `json:"author"`
-	Year   int    `json:"year"`
+	gorm.Model
+	Title    string  `json:"title"`
+	Year     int     `json:"year"`
+	AuthorID uint    `json:"author_id"`
+	Author   *Author `json:"author,omitempty"`
 }
