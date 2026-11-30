@@ -17,21 +17,29 @@ Run the API:
 ```bash
 git clone git@github.com:namansahu2606/bookstore-api.git
 cd bookstore-api
+cp .env.example .env        # then set a real JWT_SECRET
 go run ./cmd/api
 ```
 
-On start it connects to the database, creates the `authors` and `books` tables if needed, and listens on port 8080.
+On start it loads its settings, connects to the database, creates the `authors` and `books` tables if needed, and listens on `PORT`.
 
-### Database settings
+### Settings
 
-| Variable | Default |
-|---|---|
-| `DB_HOST` | `localhost` |
-| `DB_PORT` | `5432` |
-| `DB_USER` | `postgres` |
-| `DB_PASSWORD` | `postgres` |
-| `DB_NAME` | `bookstore` |
-| `DB_SSLMODE` | `disable` |
+Settings come from environment variables. In development they are read from a `.env` file (never committed; see `.env.example`). Real environment variables take precedence over `.env`.
+
+| Variable | Required | Default | Rule |
+|---|---|---|---|
+| `PORT` | no | `8080` | 1–65535 |
+| `DATABASE_URL` | yes | | e.g. `postgres://postgres:postgres@localhost:5432/bookstore?sslmode=disable` |
+| `JWT_SECRET` | yes | | at least 32 characters |
+| `LOG_LEVEL` | no | `info` | `debug`, `info`, `warn` or `error`; `debug` turns on Gin debug mode |
+
+If a setting is missing or invalid, the app prints every problem and exits with code 1, for example:
+
+```
+invalid configuration:
+DATABASE_URL is required
+```
 
 Inspect the tables:
 
@@ -84,7 +92,8 @@ curl localhost:8080/api/v1/books/1                              # 404
 bookstore-api/
 ├── cmd/api/main.go          connects, migrates, wires repository → service → handler, starts Gin
 └── internal/
-    ├── database/            builds the DSN and connects with GORM
+    ├── config/              Config struct and Load(): .env, defaults and validation
+    ├── database/            connects to PostgreSQL with GORM
     ├── model/               Author and Book (gorm.Model) and ErrNotFound
     ├── repository/          GormBookRepository and GormAuthorRepository
     ├── service/             BookService, AuthorService, repository interfaces and validation rules
@@ -96,5 +105,6 @@ bookstore-api/
 ```bash
 go build ./...
 go vet ./...
+go test ./...
 go run -race ./cmd/api
 ```

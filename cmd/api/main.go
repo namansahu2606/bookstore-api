@@ -4,6 +4,7 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/namansahu2606/bookstore-api/internal/config"
 	"github.com/namansahu2606/bookstore-api/internal/database"
 	"github.com/namansahu2606/bookstore-api/internal/handler"
 	"github.com/namansahu2606/bookstore-api/internal/model"
@@ -12,7 +13,16 @@ import (
 )
 
 func main() {
-	db, err := database.Connect(database.DSNFromEnv())
+	cfg, err := config.Load()
+	if err != nil {
+		log.Fatalf("invalid configuration:\n%v", err)
+	}
+
+	if cfg.LogLevel != "debug" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+
+	db, err := database.Connect(cfg.DatabaseURL)
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -49,7 +59,8 @@ func main() {
 		v1.GET("/authors/:id", authors.Get)
 	}
 
-	if err := r.Run(":8080"); err != nil {
+	log.Printf("listening on :%s", cfg.Port)
+	if err := r.Run(":" + cfg.Port); err != nil {
 		log.Fatal(err)
 	}
 }
