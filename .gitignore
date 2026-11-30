@@ -1,5 +1,6 @@
 # Compiled binary
 /bookstore-api
+/api
 *.exe
 
 # Editor and OS files
