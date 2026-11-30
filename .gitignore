@@ -3,6 +3,9 @@
 /api
 *.exe
 
+# Local settings and secrets
+.env
+
 # Editor and OS files
 .idea/
 .vscode/
