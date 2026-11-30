@@ -7,7 +7,7 @@ A bookstore REST API built with [Gin](https://github.com/gin-gonic/gin). Books a
 ```bash
 git clone git@github.com:namansahu2606/bookstore-api.git
 cd bookstore-api
-go run .
+go run ./cmd/api
 ```
 
 The server listens on port 8080.
@@ -46,9 +46,22 @@ curl -X DELETE localhost:8080/api/v1/books/1                    # 204
 curl localhost:8080/api/v1/books/1                              # 404
 ```
 
+## Layout
+
+```
+bookstore-api/
+├── cmd/api/main.go          wires repository → service → handler and starts Gin
+└── internal/
+    ├── model/               Book struct and ErrNotFound
+    ├── repository/          MemoryBookRepository: map store guarded by sync.RWMutex
+    ├── service/             BookService, the BookRepository interface and validation rules
+    └── handler/             thin Gin handlers and the RequestTimer middleware
+```
+
 ## Check
 
 ```bash
+go build ./...
 go vet ./...
-go run -race .
+go run -race ./cmd/api
 ```
